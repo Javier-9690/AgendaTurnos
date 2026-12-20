@@ -1,0 +1,6 @@
+# Los scripts de Actions se ejecutan en Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgendaTurnos · Horas médicas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="agenda.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="ancho cabecera">
+      <a class="marca" href="./" aria-label="AgendaTurnos, inicio">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="currentColor"/>
+          <path d="M20 10v20M10 20h20" stroke="white" stroke-width="7" stroke-linecap="round"/>
+          <path d="M23 28l3 3 7-8" fill="none" stroke="#8ce8da" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Agenda<b>Turnos</b></span>
+      </a>
+      <a class="estado" id="estado" href="verificacion.html" title="Verificar el servicio">
+        <span class="punto"></span><span id="estado-texto" aria-live="polite">Verificar servicio</span>
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </div>
+  </header>
+  <main class="ancho">
+    <div class="intro">
+      <p class="contexto">Red de atención ambulatoria</p>
+      <h1>Solicita una hora médica</h1>
+      <p>Elige un día y selecciona un horario para completar tu solicitud de ejemplo.</p>
+    </div>
+
+    <div class="columnas">
+      <section class="panel agenda" id="horarios" aria-labelledby="titulo-horarios">
+        <div class="seccion">
+          <h2 id="titulo-horarios">Horarios disponibles</h2>
+          <span class="etiqueta">Agenda simulada</span>
+        </div>
+        <div id="dias" role="group" aria-label="Día de atención"></div>
+        <div class="titulos" aria-hidden="true"><span>Especialidades</span><span>Horas</span></div>
+
+        <!-- Cada grupo de horarios corresponde a un día de lunes a viernes. -->
+        <div class="fila" data-horas="08:30,10:00,11:30|09:15,11:00,14:30|08:00,10:15,15:00|08:30,12:00,16:15|09:30,11:15,14:00">
+          <div class="especialidad">
+            <span class="dibujo general">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H3v5a5 5 0 0 0 10 0V3h-1M5 2v2m6-2v2M8 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="18" cy="10.5" r="2.5"/></svg>
+            </span><h3>Medicina general</h3>
+          </div>
+          <div class="horas"></div>
+        </div>
+        <div class="fila" data-horas="09:00,12:15,15:30|08:15,10:30,13:45|09:30,11:00,14:15|09:00,10:30,15:00|08:00,12:00,15:45">
+          <div class="especialidad">
+            <span class="dibujo pediatria">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.4 7.4 0 0 1 14 0c4 0 4 6 0 6a7.4 7.4 0 0 1-14 0c-4 0-4-6 0-6Z M12 4c-2.7 1-2 4 1 3M9 11v.5M15 11v.5M10 15q2 2 4 0"/></svg>
+            </span><h3>Pediatría</h3>
+          </div>
+          <div class="horas"></div>
+        </div>
+        <div class="fila" data-horas="10:15,14:00,16:30|09:00,12:30,16:00|11:30,14:45,16:15|10:00,13:00,15:30|09:15,12:15,14:30">
+          <div class="especialidad">
+            <span class="dibujo cardio">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c5-8-4-11-8-6-4-5-13-2-8 6l8 8 5-5M2 12h6l2-3 3 6 2-3h7"/></svg>
+            </span><h3>Cardiología</h3>
+          </div>
+          <div class="horas"></div>
+        </div>
+        <div class="fila" data-horas="08:45,11:00,15:15|10:00,11:45,16:15|09:00,12:00,15:30|08:15,13:30,14:45|10:15,11:30,15:00">
+          <div class="especialidad">
+            <span class="dibujo derma">
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+            </span><h3>Dermatología</h3>
+          </div>
+          <div class="horas"></div>
+        </div>
+        <noscript>Activa JavaScript para consultar los horarios de ejemplo.</noscript>
+      </section>
+
+      <form class="panel solicitud" id="solicitud" aria-labelledby="titulo-solicitud">
+        <h2 id="titulo-solicitud">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
+          Solicitud de hora
+        </h2>
+        <label for="dia">Día de atención</label>
+        <select id="dia"></select>
+        <label for="especialidad">Especialidad</label>
+        <select id="especialidad"><option value="">Selecciona una especialidad</option></select>
+        <label for="hora">Hora</label>
+        <select id="hora" disabled><option value="">Selecciona una hora</option></select>
+        <button class="enviar" type="button" disabled>Enviar solicitud</button>
+        <p class="nota">Formulario de demostración. No se envían datos ni se reservan horas reales.</p>
+      </form>
+    </div>
+  </main>
+  <footer class="ancho pie">
+    <span>AgendaTurnos</span>
+    <a href="verificacion.html">Verificación del servicio</a>
+  </footer>
+</body>
+</html>

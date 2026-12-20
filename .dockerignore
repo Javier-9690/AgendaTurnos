@@ -1,0 +1,8 @@
+# Solo los archivos del portal entran en el contexto de construcción.
+**
+!Dockerfile
+!src/
+!src/index.html
+!src/agenda.js
+!src/styles.css
+!src/verificacion.html

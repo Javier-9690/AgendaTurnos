@@ -1,0 +1,9 @@
+services:
+  web:
+    # En GitHub Actions la etiqueta es el SHA del commit. En el PC se usa local.
+    image: "agendaturnos:${AGENDA_TAG:-local}"
+    build: .
+    container_name: agendaturnos-web
+    # Se limita el acceso al equipo que ejecuta Docker.
+    ports:
+      - "127.0.0.1:8080:80"

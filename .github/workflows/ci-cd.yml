@@ -1,0 +1,145 @@
+name: AgendaTurnos CI/CD
+
+# Valida cada push de una rama y cada apertura o actualización de un pull request.
+# Un push a una rama con PR abierto puede originar dos ejecuciones distintas.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# El workflow solo necesita leer el repositorio.
+permissions:
+  contents: read
+
+# Compose usa esta misma etiqueta. En el PC, toma "local" por defecto.
+env:
+  AGENDA_TAG: ${{ github.sha }}
+
+# Bash detiene el paso si un comando o una tubería falla.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # 1. Construir una sola imagen por ejecución, identificada por el commit.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Obtener el código con checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validar Compose y los archivos del portal
+        run: |
+          docker compose config --quiet
+          for archivo in index.html styles.css agenda.js verificacion.html; do
+            test -s "src/$archivo" || { echo "Falta o está vacío src/$archivo"; exit 1; }
+          done
+
+      - name: Construir la imagen y comprobar la configuración de Nginx
+        run: |
+          docker build -t "agendaturnos:$AGENDA_TAG" .
+          docker run --rm "agendaturnos:$AGENDA_TAG" nginx -t
+          docker save -o "$RUNNER_TEMP/portal.tar" "agendaturnos:$AGENDA_TAG"
+
+      # Cada job usa una máquina distinta. El artefacto evita reconstruir la imagen.
+      - name: Guardar la imagen para test y deploy
+        uses: actions/upload-artifact@v7
+        with:
+          name: imagen-agendaturnos
+          path: ${{ runner.temp }}/portal.tar
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  # 2. Ejecutar pruebas HTTP solo si build finalizó correctamente.
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Obtener el contenido esperado del commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Descargar la imagen de build
+        uses: actions/download-artifact@v8
+        with:
+          name: imagen-agendaturnos
+          path: ${{ runner.temp }}
+
+      - name: Iniciar el contenedor de prueba
+        run: |
+          docker load -i "$RUNNER_TEMP/portal.tar"
+          docker run -d --name agenda-test -p 127.0.0.1:8080:80 "agendaturnos:$AGENDA_TAG"
+
+      # comprobar.sh exige HTTP 200 con curl, compara con cmp y busca textos con grep.
+      - name: Probar la portada, las especialidades, los horarios y el formulario
+        run: |
+          bash pruebas/comprobar.sh / src/index.html
+          bash pruebas/comprobar.sh /styles.css src/styles.css
+          bash pruebas/comprobar.sh /agenda.js src/agenda.js
+
+      - name: Probar verificacion.html y su contenido
+        run: bash pruebas/comprobar.sh /verificacion.html src/verificacion.html
+
+      # Ante un fallo, mostrar los logs antes de eliminar el contenedor.
+      - name: Diagnosticar una prueba fallida
+        if: failure()
+        run: docker logs agenda-test || true
+
+      - name: Retirar el contenedor de prueba
+        if: always()
+        run: |
+          if docker container inspect agenda-test > /dev/null 2>&1; then
+            docker rm -f agenda-test
+          fi
+
+  # 3. El PR solo valida. El despliegue temporal requiere test exitoso y push a main.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Obtener la definición de Compose y las pruebas
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Descargar la misma imagen que superó test
+        uses: actions/download-artifact@v8
+        with:
+          name: imagen-agendaturnos
+          path: ${{ runner.temp }}
+
+      # El servicio se publica solo en el localhost del runner temporal.
+      - name: Levantar el servicio con Docker Compose
+        run: |
+          docker load -i "$RUNNER_TEMP/portal.tar"
+          docker compose up -d --no-build --pull never
+
+      - name: Confirmar que el servicio web está en ejecución
+        run: |
+          docker compose ps
+          docker compose ps --status running --services | grep -Fx web
+
+      # Estar en ejecución no basta. Se exige HTTP 200 y el contenido del commit.
+      - name: Verificar http://localhost:8080/verificacion.html y la portada
+        run: |
+          bash pruebas/comprobar.sh /verificacion.html src/verificacion.html
+          bash pruebas/comprobar.sh / src/index.html
+
+      - name: Mostrar estado y logs si falla el despliegue
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail 50
+
+      # Esta limpieza se intenta también cuando falla la verificación.
+      - name: Retirar los contenedores y la red del despliegue
+        if: always()
+        run: docker compose down --remove-orphans

@@ -1,0 +1,28 @@
+# Configuración privada y credenciales
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+credenciales*
+secrets/
+# Copias locales, archivos comprimidos y cachés
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.docx
+*.pdf
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+__pycache__/
+node_modules/
+# Las capturas se revisan en privado y se insertan en el informe.
+# Se conservan solo la guía y los directorios vacíos de evidencias.
+evidencias/**/*
+!evidencias/**/
+!evidencias/**/.gitkeep
+!evidencias/README.md

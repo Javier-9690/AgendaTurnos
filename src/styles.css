@@ -1,0 +1,189 @@
+:root {
+  --fondo: #f3f7f8;
+  --tinta: #123447;
+  --texto: #4d6471;
+  --verde: #006e66;
+  --borde: #dbe6e8;
+  --claro: #e7f7f3;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+button, select { font: inherit; color: inherit; }
+a { color: var(--verde); text-underline-offset: 3px; }
+a:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 3px solid #377dc3;
+  outline-offset: 3px;
+}
+.icono {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ancho { width: min(1100px, 92%); margin-inline: auto; }
+.barra { background: white; border-bottom: 1px solid var(--borde); }
+.cabecera, .seccion, .pie, .estado, .marca, .especialidad, h2 {
+  display: flex;
+  align-items: center;
+}
+.cabecera, .seccion, .pie { justify-content: space-between; gap: 12px; }
+.cabecera { min-height: 76px; }
+.marca {
+  gap: 10px;
+  font-size: 1.42rem;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  text-decoration: none;
+  color: var(--tinta);
+}
+.marca svg { width: 38px; color: #007c72; }
+.marca b { color: #007c72; }
+.estado {
+  gap: 9px;
+  border-radius: 30px;
+  padding: 8px 13px;
+  background: var(--fondo);
+  text-decoration: none;
+  font-size: .845rem;
+  font-weight: 600;
+}
+.estado .icono { width: 16px; height: 16px; }
+.estado:hover { text-decoration: underline; }
+.disponible { background: #e8f8ee; color: #176443; }
+.pendiente { background: #fff3d7; color: #804f0a; }
+.punto { height: 8px; width: 8px; background: currentColor; border-radius: 50%; }
+.disponible .punto { background: #15995d; }
+.intro { margin: 40px 0 26px; }
+.contexto, .titulos {
+  text-transform: uppercase;
+  font-size: .735rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+.contexto { color: var(--verde); }
+h1 { font-size: clamp(1.95rem, 4vw, 2.65rem); line-height: 1.15; letter-spacing: -.045em; margin: 7px 0 10px; }
+.intro > p:last-child, .comprobacion > p:last-of-type { color: var(--texto); }
+.columnas { display: grid; grid-template-columns: 1.85fr 1fr; gap: 24px; }
+.panel {
+  background: white;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 27px 29px;
+  box-shadow: 0 5px 18px #12344706;
+}
+h2 { font-size: 1.3rem; letter-spacing: -.025em; gap: 11px; }
+h2 .icono { color: var(--verde); }
+.etiqueta {
+  color: #486272;
+  background: #edf3f7;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: .77rem;
+  font-weight: 600;
+}
+#dias, .horas { display: grid; gap: 8px; }
+#dias { grid-template-columns: repeat(5,1fr); margin: 23px 0 26px; }
+.horas { grid-template-columns: repeat(3,1fr); }
+button {
+  font-weight: 600;
+  font-size: .89rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 10px 5px;
+  background: white;
+  cursor: pointer;
+}
+.horas button {
+  font-variant-numeric: tabular-nums;
+  border-color: #cae8e1;
+  background: #f1fbf8;
+  color: #00675e;
+  padding-block: 8px;
+}
+button:not(:disabled):hover { border-color: var(--verde); }
+button[aria-pressed="true"], .horas button[aria-pressed="true"] {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: white;
+}
+.fila, .titulos {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+  align-items: center;
+}
+.titulos { font-size: .68rem; color: var(--texto); margin-bottom: 9px; }
+.fila { border-top: 1px solid #e3ebed; padding-block: 16px; }
+.fila:last-of-type { padding-bottom: 0; }
+.especialidad { gap: 13px; }
+.dibujo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; }
+.general { background: var(--claro); color: #05766b; }
+.pediatria { background: #eeedff; color: #6051ae; }
+.cardio { background: #ffebef; color: #bf485e; }
+.derma { background: #fff1da; color: #9d6211; }
+h3 { font-size: 1rem; font-weight: 620; letter-spacing: -.015em; }
+.solicitud { display: flex; flex-direction: column; }
+label { margin: 16px 0 6px; font-weight: 600; font-size: .87rem; }
+select {
+  width: 100%;
+  height: 43px;
+  padding: 0 10px;
+  background: white;
+  font-size: .9rem;
+  border: 1px solid #c8d8de;
+  border-radius: 9px;
+}
+select:disabled { color: #617582; background: var(--fondo); opacity: 1; }
+.enviar {
+  margin-top: 22px;
+  color: #435e66;
+  background: #dce8ea;
+  border-color: transparent;
+  cursor: not-allowed;
+}
+.nota { margin-top: 13px; font-size: .83rem; color: var(--texto); }
+.pie { padding-block: 21px; color: var(--texto); font-size: .84rem; }
+.verificacion { min-height: 100vh; display: grid; place-items: center; }
+.comprobacion { width: min(500px, 92%); padding: 44px 26px; text-align: center; }
+.comprobacion .icono { color: var(--verde); width: 54px; height: 54px; margin-bottom: 13px; }
+.comprobacion a { display: inline-block; margin-top: 25px; font-weight: 600; }
+@media (max-width: 1030px) {
+  .panel { padding: 23px; }
+  .columnas { gap: 17px; grid-template-columns: minmax(0,1fr) 315px; }
+  .especialidad { gap: 9px; }
+}
+@media (max-width: 900px) {
+  .columnas { grid-template-columns: 1fr; }
+  .ancho { max-width: 710px; }
+  .intro { margin: 28px 0 21px; }
+}
+@media (max-width: 580px) {
+  .panel { padding: 19px 15px; border-radius: 15px; }
+  .cabecera { min-height: 66px; }
+  .marca { font-size: 1.12rem; gap: 6px; }
+  .marca svg { width: 30px; }
+  .estado { padding: 7px 8px; gap: 6px; font-size: .74rem; }
+  .estado .icono { display: none; }
+  .intro > p:last-child { font-size: .92rem; }
+  .seccion { flex-wrap: wrap; gap: 6px; }
+  h2 { font-size: 1.1rem; }
+  .etiqueta { font-size: .68rem; padding: 3px 6px; }
+  #dias { grid-template-columns: repeat(5,auto); margin: 18px 0; gap: 4px; }
+  #dias button { padding: 10px 2px; font-size: clamp(.65rem, 2.95vw, .82rem); }
+  .titulos { display: none; }
+  .fila { grid-template-columns: 1fr; gap: 10px; padding-block: 13px; }
+  .dibujo { width: 34px; height: 34px; border-radius: 10px; }
+  .dibujo .icono { width: 21px; }
+  .pie { font-size: .76rem; }
+}
+@media (max-width: 360px) {
+  .cabecera { flex-wrap: wrap; justify-content: center; padding: 10px 0; gap: 6px; }
+  #dias { grid-template-columns: repeat(3,1fr); }
+  #dias button { font-size: .75rem; }
+}
